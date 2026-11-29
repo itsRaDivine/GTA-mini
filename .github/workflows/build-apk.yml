@@ -19,6 +19,7 @@ jobs:
         run: |
           export HOME=/root
           sed -i 's/gradle_build\/use_gradle_build=true/gradle_build\/use_gradle_build=false/' export_presets.cfg
+          sed -i 's/gradle_build\/min_sdk="24"/gradle_build\/min_sdk=""/' export_presets.cfg
           mkdir -p export
           godot --headless --import || true
           godot --headless --verbose --export-debug "Android" export/game.apk
