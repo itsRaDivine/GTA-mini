@@ -17,12 +17,16 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 config/name="OPERAÇÃO CAOS"
 config/description="Steal the coupe. Lose the heat. Make the drop."
 config/version="0.1.0"
-run/main_scene="res://scenes/competitive_main.tscn"
+run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 boot_splash/show_image=false
 boot_splash/fullsize=false
 boot_splash/bg_color=Color(0.043, 0.055, 0.086, 1)
+
+[autoload]
+
+Diag="*res://scripts/diag.gd"
 
 [display]
 

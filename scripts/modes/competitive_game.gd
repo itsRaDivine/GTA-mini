@@ -20,9 +20,18 @@ var _pending_shot := 0.0
 var _last_sprint_press := -1000
 
 func _ready() -> void:
+	Diag.stage("game_input")
 	CombatInput.install()
+	Diag.stage("game_lighting")
 	clock = ArenaLighting.new()
 	add_child(clock)
+	if Diag.safe:
+		clock.environment.sky = null
+		clock.environment.background_mode = Environment.BG_COLOR
+		clock.environment.background_color = Color("8aa6bf")
+		clock.environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		clock.sun.shadow_enabled = false
+	Diag.stage("game_camera")
 	camera = CameraRig.new()
 	camera.add_to_group("camera_rig")
 	add_child(camera)
@@ -30,19 +39,26 @@ func _ready() -> void:
 	camera.set_first_person(true)
 	camera.camera().far = 280.0
 	camera.set_process(false)
+	Diag.stage("game_touch")
 	touch = TouchControls.new()
 	touch.visible = false
 	add_child(touch)
+	Diag.stage("game_effects")
 	shot_effects = ShotEffects.new()
 	add_child(shot_effects)
+	Diag.stage("game_matches")
 	matches = MatchManager.new()
 	matches.game = self
 	add_child(matches)
+	Diag.stage("game_hud")
 	hud = MatchHUD.new()
 	add_child(hud)
 	matches.announcer.subtitle_changed.connect(hud.set_subtitle)
+	Diag.stage("game_settings")
 	_load_settings()
 	hud.show_start(true)
+	Diag.stage("game_ready_done")
+	get_tree().create_timer(3.0).timeout.connect(func() -> void: Diag.stage("ok"))
 
 func ensure_player() -> void:
 	if player != null:
