@@ -9,7 +9,7 @@ var quality := GraphicsProfile.Quality.LOW
 
 var _world: WorldEnvironment
 var _env: Environment
-var _pano: PanoramaSkyMaterial
+var _pano: ProceduralSkyMaterial
 var _sun: DirectionalLight3D
 var _fill: DirectionalLight3D
 var _day_hdri: Texture2D
@@ -18,13 +18,12 @@ var _night_hdri: Texture2D
 
 func _ready() -> void:
 	add_to_group("day_night")
-	_day_hdri = Palette.tex("res://assets/pbr/hdri/wide_street_01_2k.hdr")
-	_night_hdri = Palette.tex("res://assets/pbr/hdri/shanghai_bund_2k.hdr")
 	_world = WorldEnvironment.new()
 	_env = Environment.new()
-	_pano = PanoramaSkyMaterial.new()
-	if _day_hdri:
-		_pano.panorama = _day_hdri
+	_pano = ProceduralSkyMaterial.new()
+	_pano.sky_curve = 0.18
+	_pano.ground_curve = 0.08
+	_pano.sun_angle_max = 18.0
 	var sky := Sky.new()
 	sky.sky_material = _pano
 	sky.process_mode = Sky.PROCESS_MODE_REALTIME
@@ -32,7 +31,7 @@ func _ready() -> void:
 	_env.sky = sky
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	_env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	_env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	_env.ssao_enabled = false
 	_env.ssao_radius = 1.6
 	_env.ssao_intensity = 2.4
@@ -55,8 +54,8 @@ func _ready() -> void:
 
 	_sun = DirectionalLight3D.new()
 	_sun.shadow_enabled = true
-	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	_sun.directional_shadow_max_distance = 420.0
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	_sun.directional_shadow_max_distance = 160.0
 	_sun.light_angular_distance = 0.35
 	_sun.shadow_blur = 0.8
 	_sun.shadow_bias = 0.04
@@ -101,9 +100,11 @@ func apply(night: bool) -> void:
 
 
 func _apply_night() -> void:
-	if _night_hdri:
-		_pano.panorama = _night_hdri
-	_pano.energy_multiplier = 0.62
+	_pano.sky_top_color = Color("0a1030")
+	_pano.sky_horizon_color = Color("8a3a7c")
+	_pano.ground_horizon_color = Color("42224e")
+	_pano.ground_bottom_color = Color("0a0a14")
+	_pano.sky_energy_multiplier = 0.9
 	_sun.light_color = Color("9aa8c8")
 	_sun.light_energy = 0.28
 	_sun.rotation_degrees = Vector3(-28, 150, 0)
@@ -112,8 +113,8 @@ func _apply_night() -> void:
 	_fill.light_energy = 0.1
 	_fill.rotation_degrees = Vector3(-18, -40, 0)
 	_env.ambient_light_energy = 0.55
-	_env.fog_light_color = Color("10141c")
-	_env.fog_density = 0.0019
+	_env.fog_light_color = Color("2a1840")
+	_env.fog_density = 0.0024
 	_env.fog_aerial_perspective = 0.55
 	_env.fog_sky_affect = 0.28
 	_env.glow_intensity = 0.58
@@ -121,7 +122,7 @@ func _apply_night() -> void:
 	_env.glow_hdr_threshold = 0.7
 	_env.adjustment_brightness = 0.96
 	_env.adjustment_contrast = 1.12
-	_env.adjustment_saturation = 0.88
+	_env.adjustment_saturation = 1.18
 	_env.tonemap_exposure = 0.84
 	_env.ssao_intensity = 2.2
 	_env.ssr_depth_tolerance = 0.2
@@ -129,9 +130,11 @@ func _apply_night() -> void:
 
 
 func _apply_day() -> void:
-	if _day_hdri:
-		_pano.panorama = _day_hdri
-	_pano.energy_multiplier = 1.15
+	_pano.sky_top_color = Color("3a82d8")
+	_pano.sky_horizon_color = Color("ffd8a2")
+	_pano.ground_horizon_color = Color("ffd8a2")
+	_pano.ground_bottom_color = Color("6b5a52")
+	_pano.sky_energy_multiplier = 1.1
 	_sun.light_color = Color("fff1d2")
 	_sun.light_energy = 1.25
 	_sun.rotation_degrees = Vector3(-46, -32, 0)
@@ -140,8 +143,8 @@ func _apply_day() -> void:
 	_fill.light_energy = 0.14
 	_fill.rotation_degrees = Vector3(-16, 140, 0)
 	_env.ambient_light_energy = 0.38
-	_env.fog_light_color = Color("c4d4e2")
-	_env.fog_density = 0.0011
+	_env.fog_light_color = Color("ffd9b0")
+	_env.fog_density = 0.0016
 	_env.fog_aerial_perspective = 0.32
 	_env.fog_sky_affect = 0.16
 	_env.glow_intensity = 0.28
@@ -149,7 +152,7 @@ func _apply_day() -> void:
 	_env.glow_hdr_threshold = 1.05
 	_env.adjustment_brightness = 1.02
 	_env.adjustment_contrast = 1.1
-	_env.adjustment_saturation = 1.06
+	_env.adjustment_saturation = 1.24
 	_env.tonemap_exposure = 0.94
 	_env.ssao_intensity = 2.6
 	_env.sdfgi_energy = 1.0

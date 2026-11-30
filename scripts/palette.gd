@@ -73,8 +73,8 @@ static func surfaced(tex_id: String, tint := Color.WHITE, metallic := 0.0, rough
 	m.uv1_world_triplanar = true
 	m.uv1_triplanar_sharpness = 6.0
 	m.uv1_scale = Vector3(tile, tile, tile)
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	m.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	return m
 
 
@@ -101,16 +101,12 @@ static func facade(style: String) -> StandardMaterial3D:
 	m.uv1_world_triplanar = true
 	m.uv1_triplanar_sharpness = 10.0
 	m.uv1_scale = Vector3(0.032, 0.032, 0.032)
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return m
 
 
 static func paint(color: Color, metallic := 0.72, roughness := 0.28) -> StandardMaterial3D:
-	var m := mat(color, metallic, roughness)
-	m.clearcoat_enabled = true
-	m.clearcoat = 0.55
-	m.clearcoat_roughness = 0.12
-	return m
+	return mat(color, minf(metallic, 0.35), maxf(roughness, 0.4))
 
 
 static func glass(color: Color, night_glow := Color.BLACK) -> StandardMaterial3D:

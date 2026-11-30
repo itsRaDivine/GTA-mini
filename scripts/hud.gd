@@ -19,6 +19,10 @@ var _money: Label
 var _crime: Label
 var _weapon: Label
 var _speed: Label
+const GAME_TITLE := "REDLINE CITY"
+const PINK := Color("ff4fa3")
+const CYAN := Color("35d6ff")
+var _hp_bar: ProgressBar
 var radar: Radar
 var _heat_punch: Tween
 var reticle: CombatReticle
@@ -84,6 +88,8 @@ func show_start(on: bool) -> void:
 	if _health:
 		_health.visible = not on
 		_money.visible = not on
+	if _hp_bar:
+		_hp_bar.visible = not on
 	if _weapon:
 		_weapon.visible = not on
 	if _speed:
@@ -99,7 +105,7 @@ func set_wanted(stars: int, rank_delta := 0) -> void:
 		_stars.text = ""
 		_reset_heat_punch()
 		return
-	_stars.text = "HEAT  " + "◆".repeat(stars) + "◇".repeat(maxi(0, 5 - stars))
+	_stars.text = "★".repeat(stars) + "☆".repeat(maxi(0, 5 - stars))
 	if rank_delta > 0:
 		_punch_heat()
 
@@ -139,14 +145,16 @@ func set_banner(text: String) -> void:
 
 func set_stats(health: float, money: int, weapon := "", speed := -1.0) -> void:
 	if _health:
-		_health.text = "HP  %d" % int(health)
+		_health.text = "♥ %d" % int(health)
+		if _hp_bar:
+			_hp_bar.value = health
 		_health.add_theme_color_override("font_color", Color("ff6a6a") if health < 30.0 else Color("8eecc0"))
 	if _money:
-		_money.text = "$%d" % money
+		_money.text = "$%08d" % money
 	if _weapon:
 		_weapon.text = weapon
 	if _speed:
-		_speed.text = "" if speed < 0.0 else "%d MPH" % int(speed * 2.4)
+		_speed.text = "" if speed < 0.0 else "%d km/sa" % int(speed * 3.6)
 
 
 func set_crime(text: String) -> void:
@@ -167,14 +175,14 @@ func set_distance(meters: float, label: String) -> void:
 
 func set_time_of_day(night: bool) -> void:
 	if _time_chip:
-		_time_chip.text = "NIGHT" if night else "DAY"
+		_time_chip.text = "GECE" if night else "GÜNDÜZ"
 	if _tag:
-		_tag.text = "HARBOR DISTRICT  ·  " + ("NIGHT SHIFT" if night else "DAY RUN")
+		_tag.text = "LİMAN BÖLGESİ  ·  " + ("GECE" if night else "GÜNDÜZ")
 	if _day_btn:
 		_day_btn.modulate = Color(1, 1, 1, 0.45 if night else 1.0)
 		_night_btn.modulate = Color(1, 1, 1, 1.0 if night else 0.45)
 	if _start_panel:
-		_start_panel.color = Color(0.04, 0.05, 0.08, 0.78) if night else Color(0.72, 0.82, 0.9, 0.55)
+		_start_panel.color = Color(0.05, 0.03, 0.12, 0.82) if night else Color(0.08, 0.12, 0.22, 0.7)
 
 
 func _build() -> void:
@@ -226,14 +234,32 @@ func _build() -> void:
 	_health.offset_right = 360
 	_health.offset_bottom = 72
 	root.add_child(_health)
+	_hp_bar = ProgressBar.new()
+	_hp_bar.show_percentage = false
+	_hp_bar.max_value = 100.0
+	_hp_bar.value = 100.0
+	_hp_bar.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_hp_bar.offset_left = 18
+	_hp_bar.offset_top = 180
+	_hp_bar.offset_right = 172
+	_hp_bar.offset_bottom = 194
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color("e8403a")
+	fill.set_corner_radius_all(7)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0, 0, 0, 0.55)
+	bg.set_corner_radius_all(7)
+	_hp_bar.add_theme_stylebox_override("fill", fill)
+	_hp_bar.add_theme_stylebox_override("background", bg)
+	root.add_child(_hp_bar)
 
-	_money = _label(20, Color("f0d060"))
+	_money = _label(36, Color("8be06a"))
 	_money.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_money.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_money.offset_left = -280
-	_money.offset_top = 18
+	_money.offset_left = -330
+	_money.offset_top = 12
 	_money.offset_right = -24
-	_money.offset_bottom = 46
+	_money.offset_bottom = 60
 	root.add_child(_money)
 
 	_weapon = _label(15, Color("d8e6f0"))
@@ -248,9 +274,9 @@ func _build() -> void:
 	_speed.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_speed.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_speed.offset_left = -200
-	_speed.offset_top = 128
+	_speed.offset_top = 112
 	_speed.offset_right = -24
-	_speed.offset_bottom = 154
+	_speed.offset_bottom = 140
 	root.add_child(_speed)
 
 	_dist = _label(15, Color(0.94, 0.63, 0.19, 0.9))
@@ -276,23 +302,23 @@ func _build() -> void:
 	radar.offset_bottom = 172
 	root.add_child(radar)
 
-	_stars = _label(22, Color("ff5a5a"))
+	_stars = _label(34, Color("ffd23f"))
 	_stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_stars.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_stars.offset_left = -360
-	_stars.offset_top = 48
+	_stars.offset_top = 60
 	_stars.offset_right = -24
-	_stars.offset_bottom = 82
+	_stars.offset_bottom = 104
 	root.add_child(_stars)
 
 	_time_chip = Button.new()
-	_time_chip.text = "NIGHT"
+	_time_chip.text = "GECE"
 	_time_chip.focus_mode = Control.FOCUS_NONE
 	_time_chip.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_time_chip.offset_left = -150
-	_time_chip.offset_top = 88
+	_time_chip.offset_left = -130
+	_time_chip.offset_top = 148
 	_time_chip.offset_right = -24
-	_time_chip.offset_bottom = 124
+	_time_chip.offset_bottom = 188
 	_style_chip(_time_chip)
 	_time_chip.pressed.connect(_toggle_time)
 	root.add_child(_time_chip)
@@ -323,25 +349,25 @@ func _build() -> void:
 
 	var col := VBoxContainer.new()
 	col.set_anchors_preset(Control.PRESET_CENTER)
-	col.offset_left = -340
-	col.offset_top = -300
-	col.offset_right = 340
-	col.offset_bottom = 230
+	col.offset_left = -360
+	col.offset_top = -330
+	col.offset_right = 360
+	col.offset_bottom = 330
 	col.add_theme_constant_override("separation", 12)
 	_start_panel.add_child(col)
 
-	_tag = _label(14, Color(0.94, 0.63, 0.19, 0.8))
-	_tag.text = "HARBOR DISTRICT  ·  NIGHT SHIFT"
+	_tag = _label(18, PINK)
+	_tag.text = "LİMAN BÖLGESİ  ·  GECE"
 	_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_tag)
 
-	_title = _label(48, Color("f0e6c8"))
-	_title.text = "OPERAÇÃO CAOS"
+	_title = _label(64, Color("fff1f8"))
+	_title.text = GAME_TITLE
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_title)
 
-	_brief = _label(18, Color(0.88, 0.86, 0.78, 0.95))
-	_brief.text = "Cidade aberta, combate e modos competitivos originais.\nEscolha uma partida offline ou explore o distrito."
+	_brief = _label(22, Color(0.9, 0.92, 1.0, 0.95))
+	_brief.text = "Açık dünya, silahlar ve araçlar.\nSerbest dolaş ya da bir maça katıl."
 	_brief.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_brief)
 
@@ -349,47 +375,40 @@ func _build() -> void:
 	modes.alignment = BoxContainer.ALIGNMENT_CENTER
 	modes.add_theme_constant_override("separation", 12)
 	col.add_child(modes)
-	_day_btn = _mode_button("DAY")
-	_night_btn = _mode_button("NIGHT")
+	_day_btn = _mode_button("GÜNDÜZ")
+	_night_btn = _mode_button("GECE")
 	_day_btn.pressed.connect(func() -> void: _set_time(false))
 	_night_btn.pressed.connect(func() -> void: _set_time(true))
 	modes.add_child(_day_btn)
 	modes.add_child(_night_btn)
 
 	_start = Button.new()
-	_start.text = "CAOS LIVRE"
-	_start.custom_minimum_size = Vector2(0, 56)
+	_start.text = "OYUNA BAŞLA"
+	_start.custom_minimum_size = Vector2(0, 76)
 	_start.focus_mode = Control.FOCUS_NONE
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("f0a030")
+	sb.bg_color = PINK
 	sb.corner_radius_top_left = 8
 	sb.corner_radius_top_right = 8
 	sb.corner_radius_bottom_left = 8
 	sb.corner_radius_bottom_right = 8
 	_start.add_theme_stylebox_override("normal", sb)
-	_start.add_theme_color_override("font_color", Color("0b1020"))
-	_start.add_theme_font_size_override("font_size", 20)
+	_start.add_theme_color_override("font_color", Color.WHITE)
+	_start.add_theme_font_size_override("font_size", 30)
 	_start.pressed.connect(_on_start)
 	col.add_child(_start)
 	for mode in [MatchRules.Mode.CORRE, MatchRules.Mode.BATTLE]:
-		var mode_button := _mode_button("PROTEGE O CORRE! · offline 4v4" if mode == MatchRules.Mode.CORRE else "ÚLTIMO SOBREVIVENTE · offline 12")
+		var mode_button := _mode_button("POLİS × ÇETE · 5v5 (çevrimdışı)" if mode == MatchRules.Mode.CORRE else "SON HAYATTA KALAN · 10 kişi (çevrimdışı)")
 		mode_button.pressed.connect(func() -> void: get_tree().current_scene.start_mode(mode))
 		col.add_child(mode_button)
 	var narrator := CheckButton.new()
-	narrator.text = "Locutor · voz e legendas"
+	narrator.text = "Spiker sesi ve altyazı"
 	narrator.button_pressed = true
 	narrator.toggled.connect(func(on: bool) -> void: get_tree().current_scene.matches.announcer.set_enabled(on))
 	col.add_child(narrator)
-	var volume := HSlider.new()
-	volume.min_value = -40
-	volume.max_value = 6
-	volume.value = -6
-	volume.tooltip_text = "Volume da narração quando houver voz original"
-	volume.value_changed.connect(func(value: float) -> void: get_tree().current_scene.matches.announcer.volume_db = value)
-	col.add_child(volume)
 
 	var keys := _label(13, Color(0.78, 0.76, 0.68, 0.8))
-	keys.text = "WASD · Shift run · Ctrl crouch/slide · T tactical · RMB ADS · R reload · Q shoulder · F6 graphics"
+	keys.text = "" if DisplayServer.is_touchscreen_available() else "WASD · Shift koş · Ctrl eğil · RMB nişan · R şarjör · F6 grafik"
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(keys)
 	_build_results()
@@ -417,10 +436,10 @@ func _build_results() -> void:
 	_result_standings = _label(14, Color.WHITE)
 	_result_standings.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_result_standings)
-	var restart := _mode_button("JOGAR NOVAMENTE")
+	var restart := _mode_button("TEKRAR OYNA")
 	restart.pressed.connect(func() -> void: get_tree().current_scene.matches.restart())
 	column.add_child(restart)
-	var menu := _mode_button("VOLTAR AO MENU")
+	var menu := _mode_button("MENÜYE DÖN")
 	menu.pressed.connect(func() -> void: get_tree().current_scene.matches.return_menu())
 	column.add_child(menu)
 
@@ -428,7 +447,7 @@ func _build_results() -> void:
 func _mode_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(120, 42)
+	b.custom_minimum_size = Vector2(120, 64)
 	b.focus_mode = Control.FOCUS_NONE
 	_style_chip(b)
 	return b
@@ -437,12 +456,13 @@ func _mode_button(text: String) -> Button:
 func _style_chip(b: Button) -> void:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.07, 0.09, 0.12, 0.82)
-	sb.border_color = Color("f0a030")
+	sb.border_color = CYAN
 	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(8)
+	sb.set_corner_radius_all(14)
+	sb.set_border_width_all(2)
 	b.add_theme_stylebox_override("normal", sb)
 	b.add_theme_color_override("font_color", Color("f0e6c8"))
-	b.add_theme_font_size_override("font_size", 16)
+	b.add_theme_font_size_override("font_size", 22)
 
 
 func _toggle_time() -> void:
@@ -469,7 +489,6 @@ func _label(size: int, color: Color) -> Label:
 	var l := Label.new()
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
-	l.add_theme_constant_override("shadow_offset_x", 1)
-	l.add_theme_constant_override("shadow_offset_y", 1)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	l.add_theme_constant_override("outline_size", maxi(3, int(size / 6)))
 	return l

@@ -25,13 +25,13 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 16)
 	center.add_child(box)
 
-	box.add_child(_label("ORİJİNAL · OFFLINE", 24, Color("9fb3c8")))
-	box.add_child(_label("OPERAÇÃO CAOS", 64, Color("f0e6d2")))
+	box.add_child(_label("OBSESSIVE · ÇEVRİMDIŞI", 24, Color("ff4fa3")))
+	box.add_child(_label("REDLINE CITY", 72, Color("fff1f8")))
 	if Diag.crashed_last_time():
 		box.add_child(_label("Son açılış şu aşamada durdu:\n" + Diag.previous + "\nSorun sürerse GÜVENLİ MOD'u dene.", 24, Color("ff8a80")))
-	_buttons.append(_button("BAŞLAT", box, func() -> void: _launch(false)))
-	_buttons.append(_button("GÜVENLİ MOD (sade ışık)", box, func() -> void: _launch(true)))
-	_buttons.append(_button("AÇIK DÜNYA (deneme)", box, _open_world))
+	_buttons.append(_button("OYNA · AÇIK DÜNYA", box, _open_world))
+	_buttons.append(_button("MAÇ MODLARI", box, func() -> void: _launch(false)))
+	_buttons.append(_button("MAÇ MODLARI · GÜVENLİ MOD", box, func() -> void: _launch(true)))
 	_status = _label("", 24, Color("9fb3c8"))
 	box.add_child(_status)
 
@@ -70,7 +70,11 @@ func _launch(safe: bool) -> void:
 		Diag.stage("load_scene_failed")
 		return
 	Diag.stage("change_scene")
+	_mark_ok()
 	get_tree().change_scene_to_packed(ps)
+
+func _mark_ok() -> void:
+	Diag.get_tree().create_timer(4.0).timeout.connect(func() -> void: Diag.stage("ok"))
 
 func _open_world() -> void:
 	Diag.safe = false
@@ -83,4 +87,6 @@ func _open_world() -> void:
 		_status.text = "HATA: açık dünya yüklenemedi."
 		Diag.stage("load_open_world_failed")
 		return
+	Diag.stage("open_world")
+	_mark_ok()
 	get_tree().change_scene_to_packed(ps)
