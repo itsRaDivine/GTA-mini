@@ -2,6 +2,7 @@ class_name City
 extends Node3D
 
 const Models = preload("res://scripts/models.gd")
+const CityExtras = preload("res://scripts/city_extras.gd")
 
 const AVE_STEP := 50.0
 const ST_STEP := 38.0
@@ -64,6 +65,9 @@ func build() -> void:
 	_shops()
 	_army_base()
 	_markers()
+	var extras: Node3D = CityExtras.new()
+	add_child(extras)
+	extras.call("build", self)
 	refresh_reflections()
 
 

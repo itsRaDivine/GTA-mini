@@ -78,6 +78,7 @@ func _mark_ok() -> void:
 
 func _open_world() -> void:
 	Diag.safe = false
+	Diag.autostart = true
 	_busy("Yükleniyor…")
 	await get_tree().process_frame
 	await get_tree().process_frame

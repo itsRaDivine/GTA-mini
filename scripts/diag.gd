@@ -6,6 +6,7 @@ const PATH := "user://diag.txt"
 
 var previous := ""
 var safe := false
+var autostart := false
 
 func _enter_tree() -> void:
 	if FileAccess.file_exists(PATH):

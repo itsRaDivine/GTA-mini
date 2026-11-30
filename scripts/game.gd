@@ -133,6 +133,10 @@ func _ready() -> void:
 	matches.game = self
 	add_child(matches)
 	matches.announcer.subtitle_changed.connect(hud.set_subtitle)
+	if Diag.autostart:
+		Diag.autostart = false
+		await get_tree().process_frame
+		start_mode(MatchRules.Mode.FREE)
 
 func start_mode(mode: int) -> void:
 	matches.start(mode)
